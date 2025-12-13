@@ -1,0 +1,57 @@
+#!/bin/sh -e
+##:
+#h: Usage: ifold [-v] NUM{w|d|h|m|s} FILE COMMAND
+#h:
+#h: Execute the command if the file is older than the specified time
+#h: or the file does not exist.
+##:
+ifold() {
+    local OPTIND=1 optopt verbose= time file sec= mul=
+    while getopts "v" optopt; do # OPTARG
+        case $optopt in
+            v)  verbose=y;;
+            \?) return 1;;
+        esac
+    done
+    shift $(( $OPTIND - 1 ))
+    time="$1" file="$2"
+    if test ! -n "${time}"; then
+        echo "error: Missing expiration time: NUM{w|d|h|m|s}" >&2
+        return 1
+    elif test ! -n "${file}"; then
+        echo "error: Missing filename." >&2
+        return 1
+    elif test ! -n "${3}"; then
+        echo "error: Missing command." >&2
+        return 1
+    fi
+    shift 2
+    
+    case "${time}" in
+        *s|*sec*)        sec=${time%%s*}                           ;;
+        *m|*min*)        sec=$(( ${time%%m*} * 60 ))               ;;
+        *h|*hour*)       sec=$(( ${time%%m*} * 60 * 60 ))          ;;
+        *d|*day*)        sec=$(( ${time%%w*} * 60 * 60 * 24 ))     ;;
+        *w|*weeks|*week) sec=$(( ${time%%w*} * 60 * 60 * 24 * 7 )) ;;
+        *) echo "error: ${time}: Invalid value." >&2; return 1;;
+    esac
+
+    if test ! -e "${file}"; then
+        true
+    elif test $(( $(date +%s) - $(stat -c %Y "${file}") )) -ge "${sec}"; then
+        true
+    else
+        test ! -n "${verbose}" || echo "${file}: Skipping, not ${time} old."
+        return 0
+    fi
+
+    test ! -n "${verbose}" || echo "${file}: $*"
+    "$@"
+}
+if test @"${0##*/}" = @"ifold"; then
+    export MSYS_NO_PATHCONV=1
+    case "${1}" in
+        ''|-h|--help) sed -n 's/^ *#h: \{0,1\}//p' "$0";;
+        *)            ifold "$@"; exit 0;;
+    esac
+fi
