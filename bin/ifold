@@ -30,8 +30,8 @@ ifold() {
     case "${time}" in
         *s|*sec*)        sec=${time%%s*}                           ;;
         *m|*min*)        sec=$(( ${time%%m*} * 60 ))               ;;
-        *h|*hour*)       sec=$(( ${time%%m*} * 60 * 60 ))          ;;
-        *d|*day*)        sec=$(( ${time%%w*} * 60 * 60 * 24 ))     ;;
+        *h|*hour*)       sec=$(( ${time%%h*} * 60 * 60 ))          ;;
+        *d|*day*)        sec=$(( ${time%%d*} * 60 * 60 * 24 ))     ;;
         *w|*weeks|*week) sec=$(( ${time%%w*} * 60 * 60 * 24 * 7 )) ;;
         *) echo "error: ${time}: Invalid value." >&2; return 1;;
     esac
