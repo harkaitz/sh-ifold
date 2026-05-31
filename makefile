@@ -1,3 +1,4 @@
+.POSIX: # POSIX Makefile, use make,gmake,pdpmake,bmake
 .SUFFIXES:
 .PHONY: all clean install check
 
@@ -10,6 +11,12 @@ all:
 clean:
 install:
 check:
+## -- BLOCK:agents --
+install: install-eca
+install-eca:
+	install -d $(DESTDIR)$(PREFIX)/share/ai
+	install -m 664 pkg/eca.json $(DESTDIR)$(PREFIX)/share/ai/$(PROJECT).eca.json
+## -- BLOCK:agents --
 ## -- BLOCK:license --
 install: install-license
 install-license: README.md COPYING
